@@ -1,2 +1,2 @@
 # LockedIn
-The BeReal for fitness.
+"Don't tell us you hit the gym. Prove it."
