@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +5,161 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum PrivacyLevel {
+  PUBLIC
+  FRIENDS
+  PRIVATE
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  BLOCKED
+}
+
+model User {
+  id           String       @id @default(uuid())
+  email        String       @unique
+  username     String       @unique
+  passwordHash String
+  displayName  String?
+  bio          String?
+  profileImage String?
+  privacy      PrivacyLevel @default(FRIENDS)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  workouts            Workout[]
+  personalRecords     PersonalRecord[]
+  posts               Post[]
+  likes               Like[]
+  comments            Comment[]
+  streak              WorkoutStreak?
+  sentFriendships     Friendship[]     @relation("FriendshipSender")
+  receivedFriendships Friendship[]     @relation("FriendshipReceiver")
+}
+
+model Exercise {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  category    String?
+  description String?
+
+  sets            WorkoutSet[]
+  personalRecords PersonalRecord[]
+}
+
+model Workout {
+  id          String   @id @default(uuid())
+  userId      String
+  title       String
+  notes       String?
+  completedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sets   WorkoutSet[]
+  photos WorkoutPhoto[]
+  posts  Post[]
+}
+
+model WorkoutSet {
+  id         String @id @default(uuid())
+  workoutId  String
+  exerciseId String
+  setNumber  Int
+  reps       Int
+  weight     Float?
+  duration   Int?
+
+  workout  Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+
+  @@index([workoutId, exerciseId])
+}
+
+model PersonalRecord {
+  id         String   @id @default(uuid())
+  userId     String
+  exerciseId String
+  value      Float
+  recordType String
+  achievedAt DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+
+  @@index([userId, exerciseId])
+}
+
+model WorkoutPhoto {
+  id         String   @id @default(uuid())
+  workoutId  String
+  storageKey String
+  imageUrl   String
+  createdAt  DateTime @default(now())
+
+  workout Workout @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+}
+
+model Friendship {
+  id         String           @id @default(uuid())
+  senderId   String
+  receiverId String
+  status     FriendshipStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+
+  sender   User @relation("FriendshipSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("FriendshipReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+}
+
+model Post {
+  id        String   @id @default(uuid())
+  userId    String
+  workoutId String?
+  caption   String?
+  createdAt DateTime @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workout  Workout?  @relation(fields: [workoutId], references: [id], onDelete: SetNull)
+  likes    Like[]
+  comments Comment[]
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  userId    String
+  postId    String
+  content   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model WorkoutStreak {
+  id            String    @id @default(uuid())
+  userId        String    @unique
+  currentStreak Int       @default(0)
+  longestStreak Int       @default(0)
+  lastWorkoutAt DateTime?
+  timezone      String    @default("UTC")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
