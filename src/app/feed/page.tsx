@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import PostInteractions from "@/components/PostInteractions";
 
 type FeedPost = {
   id: string;
@@ -23,6 +24,7 @@ type FeedPost = {
   } | null;
   likeCount: number;
   commentCount: number;
+  likedByMe: boolean;
 };
 
 export default function FeedPage() {
@@ -50,7 +52,9 @@ export default function FeedPage() {
         setPosts(data.posts);
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "Something went wrong."
+          err instanceof Error
+            ? err.message
+            : "Something went wrong."
         );
       } finally {
         setLoading(false);
@@ -126,10 +130,12 @@ export default function FeedPage() {
               ) : null
             )}
 
-            <div className="mt-4 flex gap-5 text-sm text-gray-500">
-              <span>{post.likeCount} likes</span>
-              <span>{post.commentCount} comments</span>
-            </div>
+            <PostInteractions
+              postId={post.id}
+              initialLikeCount={post.likeCount}
+              initialCommentCount={post.commentCount}
+              initiallyLiked={post.likedByMe}
+            />
           </article>
         ))}
       </div>

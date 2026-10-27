@@ -39,13 +39,15 @@ export async function GET() {
       },
     });
 
-    const friendIds = [...new Set(
-      friendships.map((friendship) =>
-        friendship.senderId === user.id
-          ? friendship.receiverId
-          : friendship.senderId
-      )
-    )];
+    const friendIds = [
+      ...new Set(
+        friendships.map((friendship) =>
+          friendship.senderId === user.id
+            ? friendship.receiverId
+            : friendship.senderId
+        )
+      ),
+    ];
 
     if (friendIds.length === 0) {
       return NextResponse.json({ posts: [] });
@@ -88,6 +90,17 @@ export async function GET() {
             },
           },
         },
+
+        // Check if the current user liked this post.
+        likes: {
+          where: {
+            userId: user.id,
+          },
+          select: {
+            id: true,
+          },
+        },
+
         _count: {
           select: {
             likes: true,
@@ -128,8 +141,13 @@ export async function GET() {
                 photos,
               }
             : null,
+
+          // Existing interaction counts.
           likeCount: post._count.likes,
           commentCount: post._count.comments,
+
+          // Whether the logged-in user liked this post.
+          likedByMe: post.likes.length > 0,
         };
       })
     );
