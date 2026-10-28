@@ -114,42 +114,48 @@ export default function PostInteractions({
   }
 
   return (
-    <div className="mt-4 border-t pt-4">
-      <div className="flex gap-5">
+    <div className="mt-4 border-t border-white/10 pt-4">
+      <div className="flex flex-wrap gap-5 text-sm">
         <button
           type="button"
           onClick={toggleLike}
           disabled={busy}
           aria-pressed={liked}
-          className="cursor-pointer disabled:opacity-50"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm text-cyan-300 hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300 disabled:opacity-50"
         >
-          {liked ? "♥ Liked" : "♡ Like"} ({likeCount})
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5"><path d="M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.8a5.4 5.4 0 0 0 0-7.6Z" /></svg>
+          {liked ? "Liked" : "Like"} ({likeCount})
         </button>
 
         <button
           type="button"
           onClick={toggleComments}
-          className="cursor-pointer"
+          aria-expanded={showComments}
+          aria-controls={`comments-${postId}`}
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm text-zinc-400 hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
         >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.4-5A9 9 0 1 1 21 11.5Z" /></svg>
           Comments ({commentCount})
         </button>
       </div>
 
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-500">
+        <p role="alert" className="mt-2 text-sm text-red-300">
           {error}
         </p>
       )}
 
       {showComments && (
-        <div className="mt-4 space-y-3">
+        <div id={`comments-${postId}`} className="mt-4 space-y-3">
+          {comments.length === 0 && <p className="text-sm text-zinc-500">No comments yet. Be the first to cheer them on.</p>}
           {comments.map((comment) => (
-            <div key={comment.id} className="rounded-lg border p-3">
+            <div key={comment.id} className="rounded-sm border border-white/10 bg-white/[0.02] p-3">
               <p className="text-sm font-semibold">
                 {comment.user.displayName ||
                   comment.user.username}
               </p>
-              <p className="mt-1 text-sm">{comment.content}</p>
+              <time dateTime={comment.createdAt} className="mt-1 block text-[11px] text-zinc-500">{new Date(comment.createdAt).toLocaleString()}</time>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-zinc-300">{comment.content}</p>
             </div>
           ))}
 
@@ -160,12 +166,12 @@ export default function PostInteractions({
               maxLength={500}
               placeholder="Write a comment..."
               aria-label="Write a comment"
-              className="min-w-0 flex-1 rounded-lg border p-2"
+              className="min-w-0 flex-1 rounded-sm border border-zinc-800 bg-[#171717] p-2 text-white placeholder:text-zinc-500 focus:border-cyan-400 focus:outline-none"
             />
             <button
               type="submit"
               disabled={busy || !content.trim()}
-              className="rounded-lg border px-4 py-2 disabled:opacity-50"
+              className="rounded-sm bg-[#00c8ff] px-4 py-2 text-sm font-bold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-50"
             >
               Post
             </button>
