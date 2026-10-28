@@ -38,13 +38,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Create login
-  const supabase = await createSupabaseServerClient();
-  const result = await supabase.auth.signUp({
-    email: cleanEmail,
-    password: password,
-  });
-
     // Check password has length of 8 or greater
   if (typeof password !== "string" || password.length < 8) {
     return NextResponse.json(
