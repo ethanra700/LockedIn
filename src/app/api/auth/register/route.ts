@@ -38,6 +38,8 @@ export async function POST(request: Request) {
     );
   }
 
+
+
     // Check password has length of 8 or greater
   if (typeof password !== "string" || password.length < 8) {
     return NextResponse.json(
