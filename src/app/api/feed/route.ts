@@ -9,7 +9,7 @@ import {
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const auth = await createSupabaseServerClient();
     const {
@@ -49,22 +49,18 @@ export async function GET() {
       ),
     ];
 
-    if (friendIds.length === 0) {
-      return NextResponse.json({ posts: [] });
-    }
+    const cursor = new URL(request.url).searchParams.get("cursor");
 
     const posts = await prisma.post.findMany({
       where: {
-        userId: { in: friendIds },
-        user: {
-          privacy: { in: ["PUBLIC", "FRIENDS"] },
-        },
+        userId: { in: [user.id, ...friendIds] },
       },
       orderBy: [
         { createdAt: "desc" },
         { id: "desc" },
       ],
-      take: 20,
+      take: 21,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       select: {
         id: true,
         caption: true,
@@ -74,13 +70,25 @@ export async function GET() {
             id: true,
             username: true,
             displayName: true,
+            profileImage: true,
           },
         },
         workout: {
           select: {
             id: true,
+            userId: true,
             title: true,
             completedAt: true,
+            sets: {
+              orderBy: [{ exerciseId: "asc" }, { setNumber: "asc" }],
+              select: {
+                id: true,
+                exerciseId: true,
+                setNumber: true,
+                reps: true,
+                exercise: { select: { name: true } },
+              },
+            },
             photos: {
               select: {
                 id: true,
@@ -111,20 +119,24 @@ export async function GET() {
     });
 
     // Create temporary links for private workout photos.
-    const storage = getSupabaseStorage();
+    const page = posts.slice(0, 20);
 
     const feed = await Promise.all(
-      posts.map(async (post) => {
+      page.map(async (post) => {
+        // Never expose a workout belonging to a different author.
+        const workout = post.workout?.userId === post.user.id ? post.workout : null;
         const photos = await Promise.all(
-          (post.workout?.photos ?? []).map(async (photo) => {
-            const { data, error } = await storage.storage
-              .from(PHOTO_BUCKET)
-              .createSignedUrl(photo.storageKey, 300);
+          (workout?.photos ?? []).map(async (photo) => {
+            try {
+              const { data, error } = await getSupabaseStorage().storage
+                .from(PHOTO_BUCKET)
+                .createSignedUrl(photo.storageKey, 300);
 
-            return {
-              id: photo.id,
-              url: error ? null : data?.signedUrl ?? null,
-            };
+              return { id: photo.id, url: error ? null : data?.signedUrl ?? null };
+            } catch {
+              // A missing photo must not prevent the rest of the feed loading.
+              return { id: photo.id, url: null };
+            }
           })
         );
 
@@ -133,11 +145,14 @@ export async function GET() {
           caption: post.caption,
           createdAt: post.createdAt,
           author: post.user,
-          workout: post.workout
+          workout: workout
             ? {
-                id: post.workout.id,
-                title: post.workout.title,
-                completedAt: post.workout.completedAt,
+                id: workout.id,
+                title: workout.title,
+                completedAt: workout.completedAt,
+                exerciseCount: new Set(workout.sets.map(set => set.exerciseId)).size,
+                setCount: workout.sets.length,
+                exercises: Array.from(new Set(workout.sets.map(set => set.exercise.name))),
                 photos,
               }
             : null,
@@ -154,6 +169,7 @@ export async function GET() {
 
     return NextResponse.json({
       posts: feed,
+      nextCursor: posts.length > 20 ? page[page.length - 1].id : null,
     });
   } catch (error) {
     console.error("Feed retrieval failed:", error);

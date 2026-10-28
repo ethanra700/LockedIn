@@ -9,11 +9,6 @@ export async function canAccessPost(
     where: { id: postId },
     select: {
       userId: true,
-      user: {
-        select: {
-          privacy: true,
-        },
-      },
     },
   });
 
@@ -32,8 +27,6 @@ export async function canAccessPost(
     },
   });
 
-  // LockedIN's feed only shows accepted friends.
-  return Boolean(
-    friendship && post.user.privacy !== "PRIVATE"
-  );
+  // Private profiles are visible to accepted friends, never to strangers.
+  return Boolean(friendship);
 }
