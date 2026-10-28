@@ -1,0 +1,5 @@
+export const authInputClass = "block w-full rounded-sm border border-zinc-700 bg-[#141414] px-4 py-3.5 text-base text-white placeholder:text-zinc-400 placeholder:opacity-100 outline-none transition focus:border-[#00c8ff] focus:ring-2 focus:ring-[#00c8ff]/25 disabled:opacity-60";
+export const authLabelClass = "sr-only";
+export const authButtonClass = "flex min-h-14 w-full items-center justify-center rounded-sm bg-gradient-to-r from-[#40edff] to-[#00c8ff] px-4 py-4 text-sm font-extrabold uppercase tracking-widest text-[#080808] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00c8ff] disabled:cursor-wait disabled:opacity-60";
+export const authErrorClass = "rounded-sm border border-red-400/25 bg-red-950/40 px-4 py-3 text-sm text-red-300";
+export const authToggleClass = "absolute inset-y-0 right-1 rounded-sm px-3 text-xs font-bold uppercase tracking-wide text-zinc-400 hover:text-white focus-visible:outline-2 focus-visible:outline-[#00c8ff]";
