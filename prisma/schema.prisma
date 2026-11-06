@@ -46,22 +46,38 @@ model Exercise {
   category    String?
   description String?
 
-  sets            WorkoutSet[]
-  personalRecords PersonalRecord[]
+  workoutExercises WorkoutExercise[]
+  sets             WorkoutSet[]
+  personalRecords  PersonalRecord[]
 }
 
 model Workout {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   userId      String
   title       String
   notes       String?
-  completedAt DateTime @default(now())
-  createdAt   DateTime @default(now())
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
 
-  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  sets   WorkoutSet[]
-  photos WorkoutPhoto[]
-  posts  Post[]
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises       WorkoutExercise[]
+  sets            WorkoutSet[]
+  personalRecords PersonalRecord[]
+  photos          WorkoutPhoto[]
+  posts           Post[]
+}
+
+model WorkoutExercise {
+  id         String   @id @default(uuid())
+  workoutId  String
+  exerciseId String
+  createdAt  DateTime @default(now())
+
+  workout  Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+
+  @@unique([workoutId, exerciseId])
 }
 
 model WorkoutSet {
@@ -83,12 +99,16 @@ model PersonalRecord {
   id         String   @id @default(uuid())
   userId     String
   exerciseId String
+  workoutId  String?
   value      Float
+  reps       Int?
+  weight     Float?
   recordType String
   achievedAt DateTime @default(now())
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   exercise Exercise @relation(fields: [exerciseId], references: [id])
+  workout  Workout? @relation(fields: [workoutId], references: [id], onDelete: SetNull)
 
   @@index([userId, exerciseId])
 }
