@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { detectAndSaveWorkoutPRs } from "@/lib/pr-detection";
 
 type Context = { params: Promise<{ workoutId: string }> };
 
@@ -21,9 +22,21 @@ export async function POST(_request: Request, { params }: Context) {
     return NextResponse.json({ error: "Workout is already completed." }, { status: 400 });
   }
 
-  const workout = await prisma.workout.update({
+  const completedAt = new Date();
+  await prisma.workout.update({
     where: { id: existing.id },
-    data: { completedAt: new Date() },
+    data: { completedAt },
+  });
+
+  const newPersonalRecords = await detectAndSaveWorkoutPRs(
+    user.id,
+    existing.id,
+    existing.sets,
+    completedAt
+  );
+
+  const workout = await prisma.workout.findUnique({
+    where: { id: existing.id },
     include: {
       exercises: { orderBy: { createdAt: "asc" }, include: { exercise: true } },
       sets: { orderBy: [{ exerciseId: "asc" }, { setNumber: "asc" }] },
@@ -31,5 +44,5 @@ export async function POST(_request: Request, { params }: Context) {
     },
   });
 
-  return NextResponse.json({ workout });
+  return NextResponse.json({ workout, newPersonalRecords });
 }
