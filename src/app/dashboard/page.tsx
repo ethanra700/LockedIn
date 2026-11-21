@@ -31,6 +31,8 @@ export default async function DashboardPage() {
         <aside className="hidden md:block">
           <nav aria-label="The Arena navigation" className="space-y-3">
             <Link href="/dashboard" aria-current="page" className="flex min-h-12 items-center gap-3 rounded-xl border border-[#00c8ff]/20 bg-[#00c8ff]/10 px-4 py-3 text-sm font-bold text-[#40edff] focus-visible:outline-2 focus-visible:outline-cyan-300"><HomeIcon />The Arena</Link>
+            <Link href="/workouts" className="flex min-h-12 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-zinc-300 transition hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">Workouts</Link>
+            <Link href="/prs" className="flex min-h-12 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-zinc-300 transition hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">PR History</Link>
             <a href="#post-caption" className="flex min-h-12 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-zinc-300 transition hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300"><span aria-hidden="true" className="text-xl">+</span>Create post</a>
           </nav>
           <section aria-label="Your account" className="mt-10 border-t border-white/10 pt-6">
