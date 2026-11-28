@@ -19,6 +19,67 @@ export async function POST(request: Request, { params }: Context) {
   }
 
   const body = await request.json().catch(() => null);
+
+  /////////////////////////////////////
+  //Repeat latest set for this exercise when requested.
+  if (body?.repeatLast === true) {
+    const repeatExerciseId =
+      typeof body.exerciseId === "string" ? body.exerciseId.trim() : "";
+    if (!repeatExerciseId) {
+      return NextResponse.json({ error: "exerciseId is required." }, { status: 400 });
+    }
+//Find the exercise to repeat and ensure it exists.
+    const repeatExercise = await prisma.exercise.findUnique({
+      where: { id: repeatExerciseId },
+    });
+    if (!repeatExercise) {
+      return NextResponse.json({ error: "Exercise not found" }, { status: 404 });
+    }
+//Find the most recent set for this exercise in the current workout.
+    const previousSet = await prisma.workoutSet.findFirst({
+      where: { workoutId: workout.id, exerciseId: repeatExercise.id },
+      orderBy: { setNumber: "desc" },
+      select: { setNumber: true, reps: true, weight: true },
+    });
+
+    //If no previous set is found, return an error.
+    if (!previousSet) {
+      return NextResponse.json(
+        { error: "There is no previous set for this exercise to repeat." },
+        { status: 400 },
+      );
+    }
+
+    //Ensure the exercise is associated with the workout, creating the association if necessary.
+    await prisma.workoutExercise.upsert({
+      where: {
+        workoutId_exerciseId: {
+          workoutId: workout.id,
+          exerciseId: repeatExercise.id,
+        },
+      },
+      update: {},
+      create: { workoutId: workout.id, exerciseId: repeatExercise.id },
+    });
+//Create a new set that repeats the previous set's reps and weight.
+    const repeatedSet = await prisma.workoutSet.create({
+      data: {
+        workoutId: workout.id,
+        exerciseId: repeatExercise.id,
+        setNumber: previousSet.setNumber + 1,
+        reps: previousSet.reps,
+        weight: previousSet.weight,
+      },
+    });
+
+    return NextResponse.json({ set: repeatedSet }, { status: 201 });
+  }
+
+  if (body?.repeatLast !== undefined && typeof body.repeatLast !== "boolean") {
+    return NextResponse.json({ error: "repeatLast must be a boolean." }, { status: 400 });
+  }
+
+  /////////////////////////////////////
   const exerciseId = typeof body?.exerciseId === "string" ? body.exerciseId.trim() : "";
   const reps = Number(body?.reps);
   const hasWeight = body?.weight !== undefined && body?.weight !== null && body?.weight !== "";
