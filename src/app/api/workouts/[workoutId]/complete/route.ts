@@ -23,10 +23,37 @@ export async function POST(_request: Request, { params }: Context) {
   }
 
   const completedAt = new Date();
-  await prisma.workout.update({
-    where: { id: existing.id },
-    data: { completedAt },
+  //Old code was replaced below to ensure that the workout completion and feed post creation happen in a single transaction, preventing race conditions.
+  //await prisma.workout.update({
+  //  where: { id: existing.id },
+  //  data: { completedAt },
+  //});
+  const completed = await prisma.$transaction(async (transaction) => {
+    const result = await transaction.workout.updateMany({
+      where: {
+        id: existing.id,
+        userId: user.id,
+        completedAt: null,
+      },
+      data: { completedAt },
+    });
+
+    if (result.count === 0) return false;
+
+    // Create a feed post as part of completing the workout.
+    await transaction.post.create({
+      data: {
+        userId: user.id,
+        workoutId: existing.id,
+      },
+    });
+
+    return true;
   });
+
+  if (!completed) {
+    return NextResponse.json({ error: "Workout is already completed." }, { status: 400 });
+  }
 
   const newPersonalRecords = await detectAndSaveWorkoutPRs(
     user.id,

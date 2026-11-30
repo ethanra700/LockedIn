@@ -96,6 +96,16 @@ export async function GET(request: Request) {
               },
               take: 3,
             },
+            //Sort personal records by achievedAt descending to show the most recent first.
+            personalRecords: {
+              select: {
+                id: true,
+                recordType: true,
+                value: true,
+                exercise: { select: { name: true } },
+              },
+              orderBy: { achievedAt: "desc" },
+            },
           },
         },
 
@@ -154,6 +164,7 @@ export async function GET(request: Request) {
                 setCount: workout.sets.length,
                 exercises: Array.from(new Set(workout.sets.map(set => set.exercise.name))),
                 photos,
+                personalRecords: workout.personalRecords,
               }
             : null,
 
