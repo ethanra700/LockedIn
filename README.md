@@ -20,6 +20,22 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Tests
+
+Run `npm test` for the local test suite. It uses Node’s built-in test runner and
+does not require Supabase credentials.
+
+To run the feed integration test, use a dedicated Postgres test database with
+the project migrations applied. Generate the Prisma client, then set
+`TEST_DATABASE_URL` to the test database connection string:
+
+```bash
+npx prisma generate --config prisma7.config.ts
+TEST_DATABASE_URL='<test database connection string>' npm run test:integration
+```
+
+The feed test rolls back its fixtures at the end of the test.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

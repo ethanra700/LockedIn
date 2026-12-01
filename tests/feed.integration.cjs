@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Node CommonJS loader is required to run the generated Prisma TypeScript in these integration tests. */
-// Opt in with RUN_DB_TESTS=1. All fixtures live in a rolled-back transaction.
+// All fixtures live in a rolled-back transaction in a dedicated test database.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -29,11 +29,12 @@ function prismaClient() {
   finally { if (previous) Module._extensions[".ts"] = previous; else delete Module._extensions[".ts"]; }
 }
 
-test("feed includes self and accepted friends, respects privacy, and paginates newest first", { skip: process.env.RUN_DB_TESTS !== "1" }, async () => {
-  require("dotenv").config({ path: path.join(__dirname, "..", ".env.local"), quiet: true });
+test("feed includes self and accepted friends, respects privacy, and paginates newest first", async () => {
+  const connectionString = process.env.TEST_DATABASE_URL;
+  assert.ok(connectionString, "Set TEST_DATABASE_URL to a dedicated migrated test database.");
   const PrismaClient = prismaClient();
   const { PrismaPg } = require("@prisma/adapter-pg");
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   const rollback = new Error("Roll back test fixtures");
   try {
     await assert.rejects(prisma.$transaction(async tx => {
