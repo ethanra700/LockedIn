@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { areUsersBlocked } from "@/lib/post-access";
 
 type Context = {
   params: Promise<{ username: string }>;
@@ -42,6 +43,11 @@ export async function GET(
     //Profile owners can always view their own profile.
     const viewer = await getCurrentUser();
     const isOwner = viewer?.id === profile.id;
+
+    /////////////////////////////////////
+    if (viewer && !isOwner && await areUsersBlocked(viewer.id, profile.id)) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
 
     let canViewProfile = isOwner || profile.privacy === "PUBLIC";
 

@@ -49,11 +49,30 @@ export async function GET(request: Request) {
       ),
     ];
 
+    /////////////////////////////////////
+    // Exclude users involved in a block, even if stale accepted records exist.
+    const blocks = await prisma.friendship.findMany({
+      where: {
+        status: "BLOCKED",
+        OR: [
+          { senderId: user.id },
+          { receiverId: user.id },
+        ],
+      },
+      select: { senderId: true, receiverId: true },
+    });
+    const blockedIds = new Set(
+      blocks.map((block) =>
+        block.senderId === user.id ? block.receiverId : block.senderId
+      )
+    );
+    const visibleFriendIds = friendIds.filter((friendId) => !blockedIds.has(friendId));
+
     const cursor = new URL(request.url).searchParams.get("cursor");
 
     const posts = await prisma.post.findMany({
       where: {
-        userId: { in: [user.id, ...friendIds] },
+        userId: { in: [user.id, ...visibleFriendIds] },
       },
       orderBy: [
         { createdAt: "desc" },
