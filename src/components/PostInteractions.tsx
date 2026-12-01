@@ -8,6 +8,7 @@ type Comment = {
   content: string;
   createdAt: string;
   user: {
+    id: string;
     username: string;
     displayName: string | null;
   };
@@ -15,6 +16,7 @@ type Comment = {
 
 type Props = {
   postId: string;
+  currentUserId?: string;
   initialLikeCount: number;
   initialCommentCount: number;
   initiallyLiked: boolean;
@@ -22,6 +24,7 @@ type Props = {
 
 export default function PostInteractions({
   postId,
+  currentUserId,
   initialLikeCount,
   initialCommentCount,
   initiallyLiked,
@@ -113,6 +116,17 @@ export default function PostInteractions({
     }
   }
 
+  async function deleteComment(commentId: string) {
+    if (!window.confirm("Delete your comment?")) return;
+    setBusy(true); setError("");
+    try {
+      const response = await fetch(`/api/posts/${postId}/comments?commentId=${encodeURIComponent(commentId)}`, { method: "DELETE" });
+      if (!response.ok) throw new Error();
+      setComments(previous => previous.filter(comment => comment.id !== commentId));
+      setCommentCount(count => Math.max(0, count - 1));
+    } catch { setError("Could not delete comment."); } finally { setBusy(false); }
+  }
+
   return (
     <div className="mt-4 border-t border-white/10 pt-4">
       <div className="flex flex-wrap gap-5 text-sm">
@@ -155,7 +169,7 @@ export default function PostInteractions({
                   comment.user.username}
               </p>
               <time dateTime={comment.createdAt} className="mt-1 block text-[11px] text-zinc-500">{new Date(comment.createdAt).toLocaleString()}</time>
-              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-zinc-300">{comment.content}</p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-zinc-300">{comment.content}</p>{currentUserId === comment.user.id && <button disabled={busy} onClick={() => void deleteComment(comment.id)} className="mt-2 min-h-11 text-xs text-red-300">Delete comment</button>}
             </div>
           ))}
 

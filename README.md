@@ -1,52 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# LockedIN
 
-## Getting Started
+A social fitness app built with Next.js App Router, React, TypeScript, Tailwind, Prisma/PostgreSQL, and Supabase Auth/Storage.
 
-First, run the development server:
+## Local development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install dependencies with `npm ci`.
+2. Configure `.env.local` using `.env.example`; never commit actual secrets.
+3. Generate the Prisma client: `npx prisma generate --config prisma7.config.ts`.
+4. Apply existing migrations to your development database with `npx prisma migrate deploy --config prisma7.config.ts`. Prisma's config loads `.env`/process environment, so ensure `DATABASE_URL` is available to that command. Next.js itself loads `.env.local`.
+5. Start `npm run dev` and open http://localhost:3000.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Storage needs `SUPABASE_SECRET_KEY` on the server. The workout-photo bucket defaults to `workout-photos`; `SUPABASE_STORAGE_BUCKET` overrides it. The public avatar bucket defaults to `avatars`; `SUPABASE_AVATAR_BUCKET` overrides it. Configure buckets before testing uploads. Permit your app's `/auth/callback` URLs in Supabase Auth redirect settings for verification and password recovery.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Frontend destinations
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | Purpose |
+| --- | --- |
+| `/dashboard` | The Arena: social feed, text posting, likes, comments, author/workout links |
+| `/search` | Username/display-name search, friend requests, removal, blocking/unblocking |
+| `/create` | Explicit post creation with optional completed-workout and workout-photo attachment |
+| `/activity` | Saved social interactions and PR events, plus friend-request management |
+| `/profile` | Personal fitness dashboard: posts, history, progress, records, photos, milestones, friends |
+| `/profile/[username]` | Another member's profile with backend privacy/block enforcement |
+| `/workouts` | Start/resume sessions, exercise library, sets, weight adjustments, completion |
+| `/workouts/[workoutId]` | Workout details, editing/deletion, records, photos, optional sharing |
+| `/posts/[postId]` | A post and its conversation |
+| `/prs`, `/streaks` | Record history/filtering and the existing streak/rest-day flow |
+| `/settings` | Profile details, avatar upload/removal, account email/password and visibility |
+| `/onboarding` | Optional profile setup after signup |
+| `/login`, `/signup`, `/forgot-password`, `/reset-password` | Authentication and recovery |
 
-## Tests
+The original root/feed redirects remain compatible. The Arena is the social feed; Profile is the personal fitness dashboard. Desktop and mobile share the five primary destinations: The Arena, Search, Create, Activity, Profile. The Create menu distinguishes private workout logging from publishing a social post. Completing a workout does not automatically publish it.
 
-Run `npm test` for the local test suite. It uses Node’s built-in test runner and
-does not require Supabase credentials.
+All displayed fitness data comes from saved workouts/records. Charts use pounds, the existing Epley rule, and the repository's established UTC week/streak policy. Editing/deleting workouts rebuilds PR history transactionally with the existing PR rules. A social post can only attach its author's completed workout. Deleting a post preserves its workout.
 
-To run the feed integration test, use a dedicated Postgres test database with
-the project migrations applied. Generate the Prisma client, then set
-`TEST_DATABASE_URL` to the test database connection string:
+## Backend-dependent limitations
 
-```bash
-npx prisma generate --config prisma7.config.ts
-TEST_DATABASE_URL='<test database connection string>' npm run test:integration
-```
+- There is no dedicated fitness-goals field. Biography is supported; separate goals need schema/API support.
+- Photos attach to completed workouts. Standalone dated progress-photo posts, independent photo visibility and standalone post-image uploads require additional models/APIs.
+- Milestones are calculated views of current saved history (1/5/10 workouts, first PR, 7/30-day streaks), not permanently awarded badge records.
+- Activity is derived from saved likes/comments/PRs. Read status is local to the browser/account; cross-device read receipts and historical accepted-request/achievement notifications need notification storage.
+- Avatar/photo storage and email recovery require the Supabase project configuration described above. Recovery links should be tested with a real account on the deployed origin.
+- Workout file cleanup after deletion is best effort; the response exposes `mediaCleanupPending` when storage cleanup needs follow-up.
 
-The feed test rolls back its fixtures at the end of the test.
+## Verification
 
-## Learn More
+- `npm run lint`
+- `npx tsc --noEmit --incremental false`
+- `npm test` (unit tests and frontend integration contracts; no database writes)
+- `npm run test:integration` (requires a dedicated, migrated `TEST_DATABASE_URL`; test fixtures are rolled back)
+- `npm run build` (downloads configured Google Fonts and requires a supported, security-patched Next.js version)
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+No schema migration is added by the frontend completion work. Existing migrations include workout sessions/PR history and rest-day passes. Before deploying, resolve the installed Next.js security-upgrade warning and perform an authenticated desktop/mobile walkthrough, including real storage uploads and email recovery.

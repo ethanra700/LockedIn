@@ -47,6 +47,7 @@ export async function GET(_request: Request, context: Context) {
         createdAt: true,
         user: {
           select: {
+            id: true,
             username: true,
             displayName: true,
           },
@@ -117,6 +118,7 @@ export async function POST(request: Request, context: Context) {
         createdAt: true,
         user: {
           select: {
+            id: true,
             username: true,
             displayName: true,
           },
@@ -134,4 +136,15 @@ export async function POST(request: Request, context: Context) {
       { error: "Unable to add comment" }, { status: 500 }
     );
   }
+}
+
+export async function DELETE(request: Request, context: Context) {
+  const auth = await createSupabaseServerClient();
+  const { data: { user }, error } = await auth.auth.getUser();
+  if (error || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const commentId = new URL(request.url).searchParams.get("commentId");
+  if (!commentId || commentId.length > 200) return NextResponse.json({ error: "Choose a comment." }, { status: 400 });
+  const { postId } = await context.params;
+  const removed = await prisma.comment.deleteMany({ where: { id: commentId, postId, userId: user.id } });
+  return removed.count ? NextResponse.json({ deleted: true }) : NextResponse.json({ error: "Comment not found" }, { status: 404 });
 }

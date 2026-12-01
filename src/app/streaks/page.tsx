@@ -1,3 +1,4 @@
+import AppShell from "@/components/AppShell";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -27,12 +28,12 @@ export default async function StreaksPage({
   const [streak, query] = await Promise.all([getWorkoutStreak(user.id), searchParams]);
 
   return (
-    <main className="min-h-screen flex-1 bg-[#080808] px-5 py-8 text-white">
+    <AppShell title="Workout streak">
       <div className="mx-auto max-w-2xl">
         <Link href="/dashboard" className="text-sm font-semibold text-cyan-300 hover:underline">
           Back to The Arena
         </Link>
-        <h1 className="mt-5 text-3xl font-black">Workout streak</h1>
+
         <dl className="mt-6 grid grid-cols-2 gap-4">
           <div className="rounded-xl border border-white/10 p-4">
             <dt className="text-sm text-zinc-400">Current streak</dt>
@@ -81,6 +82,6 @@ export default async function StreaksPage({
           )}
         </section>
       </div>
-    </main>
+    </AppShell>
   );
 }

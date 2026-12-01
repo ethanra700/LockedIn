@@ -1,0 +1,3 @@
+"use client";
+import Link from "next/link";
+export default function ErrorPage({ reset }: { reset: () => void }) { return <main className="flex min-h-screen flex-1 items-center justify-center bg-[#080808] p-6 text-white"><div role="alert" className="max-w-md text-center"><h1 className="text-3xl font-black uppercase tracking-tight">Let’s try that again.</h1><p className="mt-4 text-sm leading-6 text-zinc-400">We couldn’t load this page. Your connection may have been interrupted.</p><div className="mt-6 flex flex-wrap justify-center gap-3"><button onClick={reset} className="ui-button">Try again</button><Link href="/dashboard" className="ui-secondary">The Arena</Link></div></div></main>; }

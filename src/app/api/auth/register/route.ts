@@ -63,6 +63,7 @@ export async function POST(request: Request) {
   const result = await supabase.auth.signUp({
     email: cleanEmail,
     password: password,
+    options: { emailRedirectTo: `${new URL(request.url).origin}/auth/callback?next=/onboarding` },
   });
 
   

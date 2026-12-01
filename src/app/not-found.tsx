@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound() { return <main className="flex min-h-screen flex-1 items-center justify-center bg-[#080808] p-6 text-white"><div className="max-w-md text-center"><p className="text-xs font-bold uppercase tracking-widest text-cyan-300">404</p><h1 className="mt-3 text-3xl font-black">Out of bounds.</h1><p className="mt-4 text-sm leading-6 text-zinc-400">This content may have been removed or isn’t available to your account.</p><Link href="/dashboard" className="ui-button mt-6">Back to The Arena</Link></div></main>; }

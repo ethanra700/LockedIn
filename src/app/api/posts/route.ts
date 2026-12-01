@@ -9,11 +9,15 @@ export async function POST(request: Request) {
 
     const body = await request.json().catch(() => null);
     const caption = typeof body?.caption === "string" ? body.caption.trim() : "";
-    if (!caption || caption.length > 2000) {
+    const workoutId = typeof body?.workoutId === "string" ? body.workoutId : undefined;
+    if ((!caption && !workoutId) || caption.length > 2000) {
       return NextResponse.json({ error: "Write a post between 1 and 2,000 characters." }, { status: 400 });
     }
 
-    const post = await prisma.post.create({ data: { userId: user.id, caption } });
+    if (workoutId && !await prisma.workout.findFirst({ where: { id: workoutId, userId: user.id, completedAt: { not: null } }, select: { id: true } })) {
+      return NextResponse.json({ error: "Choose one of your completed workouts." }, { status: 400 });
+    }
+    const post = await prisma.post.create({ data: { userId: user.id, caption: caption || null, ...(workoutId ? { workoutId } : {}) } });
     return NextResponse.json({ post }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Unable to share your post. Please try again." }, { status: 500 });

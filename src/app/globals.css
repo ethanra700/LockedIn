@@ -24,3 +24,15 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@layer components {
+  .ui-card { @apply rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6; }
+  .ui-input { @apply block min-h-11 w-full min-w-0 rounded-xl border border-zinc-700 bg-[#171717] px-3 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400 disabled:opacity-50; }
+  .ui-button { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-cyan-300 px-5 py-3 text-sm font-bold text-black transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-40; }
+  .ui-secondary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-200 hover:border-cyan-400 hover:text-cyan-300 disabled:opacity-40; }
+  .ui-link { @apply font-semibold text-cyan-300 underline-offset-4 hover:underline; }
+}
+
+button, a, summary { @apply focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300; }
+button { touch-action: manipulation; }
+html { scroll-padding-bottom: 6rem; }
