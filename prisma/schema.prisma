@@ -36,6 +36,7 @@ model User {
   likes               Like[]
   comments            Comment[]
   streak              WorkoutStreak?
+  restDayPasses       RestDayPass[]
   sentFriendships     Friendship[]     @relation("FriendshipSender")
   receivedFriendships Friendship[]     @relation("FriendshipReceiver")
 }
@@ -181,4 +182,13 @@ model WorkoutStreak {
   timezone      String    @default("UTC")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RestDayPass {
+  userId String
+  day    DateTime @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
 }

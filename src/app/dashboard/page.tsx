@@ -46,6 +46,7 @@ export default async function DashboardPage() {
             <div><p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-[#00c8ff]">Your circle, in motion</p><h1 id="feed-heading" className="scroll-mt-6 text-4xl font-black uppercase leading-none tracking-[-0.055em] sm:text-5xl">The Arena.</h1></div>
             <span className="shrink-0 rounded-full border border-white/10 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400">Newest first</span>
           </div>
+          <Link href="/streaks" className="mb-5 inline-flex rounded-lg border border-white/10 px-4 py-2 text-sm font-semibold text-cyan-300 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-cyan-300">Workout streak</Link>
           <DashboardFeed currentUserId={user.id} name={name} profileImage={user.profileImage} />
         </section>
       </div>
