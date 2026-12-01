@@ -52,7 +52,7 @@ export async function GET(
     let canViewProfile = isOwner || profile.privacy === "PUBLIC";
 
     //Only accepted friends can see FRIENDS profiles.
-    if (!canViewProfile && profile.privacy === "FRIENDS" && viewer) {
+    if (!canViewProfile && (profile.privacy === "FRIENDS" || profile.privacy === "PRIVATE") && viewer) {
       const friendship = await prisma.friendship.findFirst({
         where: {
           status: "ACCEPTED",

@@ -33,8 +33,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Title must be 1-120 characters." }, { status: 400 });
   }
 
+  const startedAt = body?.startedAt ? new Date(body.startedAt) : new Date();
+  if (!Number.isFinite(startedAt.getTime()) || startedAt > new Date()) return NextResponse.json({ error: "Choose a valid workout start date, not in the future." }, { status: 400 });
+
   const workout = await prisma.workout.create({
-    data: { userId: user.id, title, notes, startedAt: new Date(), completedAt: null },
+    data: { userId: user.id, title, notes, startedAt, completedAt: null },
     include: workoutInclude,
   });
 

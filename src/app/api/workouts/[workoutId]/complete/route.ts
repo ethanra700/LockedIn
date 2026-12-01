@@ -40,13 +40,7 @@ export async function POST(_request: Request, { params }: Context) {
 
     if (result.count === 0) return false;
 
-    // Create a feed post as part of completing the workout.
-    await transaction.post.create({
-      data: {
-        userId: user.id,
-        workoutId: existing.id,
-      },
-    });
+    // Workout completion is private. Publishing is a separate, explicit action.
 
     return true;
   });

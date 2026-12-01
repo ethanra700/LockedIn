@@ -56,7 +56,7 @@ export default function SignupForm() {
         formElement.reset();
         setConfirmation(true);
       } else {
-        router.replace("/dashboard");
+        router.replace("/onboarding");
         router.refresh();
       }
     } catch {
@@ -82,7 +82,7 @@ export default function SignupForm() {
       <fieldset disabled={busy} className="space-y-4">
         <legend className="sr-only">Create your LockedIN account</legend>
         <div><label htmlFor="displayName" className={labelClass}>Display name <span className="font-normal normal-case tracking-normal text-zinc-500">(optional)</span></label><input id="displayName" placeholder="Display name (optional)" name="displayName" autoComplete="nickname" maxLength={80} className={inputClass} /></div>
-        <div><label htmlFor="username" className={labelClass}>Username</label><input id="username" placeholder="Username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={40} className={inputClass} /></div>
+        <div><label htmlFor="username" className={labelClass}>Username</label><input id="username" placeholder="Username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={20} pattern="[a-z0-9_]+" title="3–20 lowercase letters, numbers, or underscores" className={inputClass} /></div>
         <div><label htmlFor="email" className={labelClass}>Email</label><input id="email" placeholder="Email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required className={inputClass} /></div>
         <div>
           <label htmlFor="password" className={labelClass}>Password</label>

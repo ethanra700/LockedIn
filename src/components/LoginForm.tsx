@@ -2,6 +2,7 @@
 
 import { authInputClass, authLabelClass, authButtonClass, authErrorClass, authToggleClass } from "@/components/auth-styles";
 
+import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
@@ -68,6 +69,7 @@ export default function LoginForm() {
           <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} aria-controls="password" aria-pressed={showPassword} className={authToggleClass}>{showPassword ? "Hide" : "Show"}</button>
         </div>
       </div>
+      <div className="text-right"><Link href="/forgot-password" className="text-xs font-semibold text-cyan-300 hover:underline">Forgot password?</Link></div>
       {error && <p id="login-error" role="alert" className={authErrorClass}>{error}</p>}
       <button type="submit" disabled={isSubmitting} className={authButtonClass}>
         {isSubmitting ? "Logging in…" : "Log in"}

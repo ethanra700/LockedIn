@@ -41,3 +41,15 @@ export async function POST(request: Request, { params }: Context) {
 
   return NextResponse.json({ workoutExercise }, { status: 201 });
 }
+
+export async function DELETE(request: Request, { params }: Context) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const workoutId = (await params).workoutId;
+  const workout = await prisma.workout.findFirst({ where: { id: workoutId, userId: user.id } });
+  if (!workout || workout.completedAt) return NextResponse.json({ error: "Active workout not found." }, { status: 404 });
+  const body = await request.json().catch(() => null);
+  if (typeof body?.exerciseId !== "string") return NextResponse.json({ error: "Choose an exercise." }, { status: 400 });
+  await prisma.$transaction(async tx => { await tx.workoutSet.deleteMany({ where: { workoutId, exerciseId: body.exerciseId } }); await tx.workoutExercise.deleteMany({ where: { workoutId, exerciseId: body.exerciseId } }); });
+  return NextResponse.json({ removed: true });
+}

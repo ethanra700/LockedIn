@@ -1,94 +1,12 @@
-"use client";
-
-import { useEffect, useState } from "react";
+﻿"use client";
+import Link from "next/link";
+import { useState } from "react";
 import { PR_RULES, formatRecordType } from "@/lib/pr-rules";
-
-type PRRecord = {
-  id: string;
-  recordType: string;
-  recordLabel: string;
-  value: number;
-  reps: number | null;
-  weight: number | null;
-  achievedAt: string;
-  exercise: { id: string; name: string };
-  workout: { id: string; title: string } | null;
-};
-
+import { useApiResource } from "@/components/useApiResource";
+type RecordEntry = { id: string; recordType: string; recordLabel: string; value: number; reps: number | null; weight: number | null; achievedAt: string; exercise: { id: string; name: string }; workout: { id: string; title: string } | null };
 export default function PrHistoryView() {
-  const [history, setHistory] = useState<PRRecord[]>([]);
-  const [filter, setFilter] = useState("");
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const url = filter
-      ? `/api/personal-records?recordType=${encodeURIComponent(filter)}`
-      : "/api/personal-records";
-
-    fetch(url, { cache: "no-store", signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Failed to load PR history."))))
-      .then((data) => {
-        if (!controller.signal.aborted) setHistory(data.history ?? []);
-      })
-      .catch((err) => {
-        if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Error loading PRs.");
-      });
-
-    return () => controller.abort();
-  }, [filter]);
-
-  return (
-    <div className="space-y-4">
-      <select
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-        aria-label="Filter by PR type"
-        className="rounded-lg border border-zinc-800 bg-[#171717] px-3 py-2 text-sm text-white"
-      >
-        <option value="">All PR Types</option>
-        <option value="REP_BASED">Rep-Based PRs</option>
-        {PR_RULES.map((r) => (
-          <option key={r.recordType} value={r.recordType}>{r.label}</option>
-        ))}
-      </select>
-
-      {error && <p className="text-sm text-red-300">{error}</p>}
-
-      {history.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-zinc-800 p-8 text-center text-sm text-zinc-500">
-          No personal records yet. Complete a workout to automatically detect PRs.
-        </p>
-      ) : (
-        <div className="space-y-2">
-          {history.map((pr) => (
-            <div key={pr.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#111111] px-4 py-3">
-              <div>
-                <p className="text-sm font-bold">
-                  {pr.exercise.name}{" "}
-                  <span className="ml-2 text-xs text-[#40edff]">
-                    {pr.recordLabel || formatRecordType(pr.recordType)}
-                  </span>
-                </p>
-                <p className="text-xs text-zinc-400">
-                  {pr.workout ? `${pr.workout.title} · ` : ""}
-                  {new Date(pr.achievedAt).toLocaleDateString()}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="font-black">
-                  {pr.value}{pr.recordType === "MAX_REPS" ? " reps" : " lbs"}
-                </p>
-                {pr.reps !== null && (
-                  <p className="text-xs text-zinc-500">
-                    {pr.weight !== null ? `${pr.weight} lbs × ` : ""}{pr.reps} reps
-                  </p>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+ const [filter,setFilter] = useState(""); const [exercise,setExercise] = useState("");
+ const { data, loading, error, reload } = useApiResource<{ history: RecordEntry[] }>(`/api/personal-records?recordType=${encodeURIComponent(filter)}&exerciseId=${encodeURIComponent(exercise)}`);
+ const library = useApiResource<{ exercises: { id: string; name: string }[] }>("/api/exercises");
+ return <div className="space-y-5"><div className="flex flex-wrap gap-4"><label className="min-w-0 flex-1 text-xs text-zinc-400">Record type<select value={filter} onChange={event => setFilter(event.target.value)} className="ui-input mt-2"><option value="">All record types</option><option value="REP_BASED">Rep-based PRs</option>{PR_RULES.map(rule => <option key={rule.recordType} value={rule.recordType}>{rule.label}</option>)}</select></label><label className="min-w-0 flex-1 text-xs text-zinc-400">Exercise<select value={exercise} onChange={event => setExercise(event.target.value)} className="ui-input mt-2"><option value="">All exercises</option>{library.data?.exercises.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div>{loading && <p role="status" className="text-sm text-zinc-500">Loading personal records…</p>}{error && <p role="alert" className="text-sm text-red-300">{error}<button onClick={reload} className="ml-3 underline">Retry</button></p>}{data && (!data.history.length ? <div className="ui-card text-center"><p className="font-bold">Your next best is ahead of you.</p><p className="mt-3 text-sm text-zinc-500">No records match these filters. Completed workouts automatically detect new personal bests.</p><Link href="/workouts" className="ui-button mt-5">Log a workout</Link></div> : <div className="space-y-3">{data.history.map(record => <article key={record.id} className="ui-card flex flex-wrap justify-between gap-4"><div className="min-w-0 break-words"><h2 className="font-bold">{record.exercise.name}</h2><p className="mt-2 text-xs text-cyan-300">{record.recordLabel || formatRecordType(record.recordType)}</p><p className="mt-2 text-xs text-zinc-500">{new Date(record.achievedAt).toLocaleDateString()}</p>{record.workout && <Link className="ui-link mt-3 inline-block text-xs" href={`/workouts/${record.workout.id}`}>{record.workout.title}</Link>}</div><div className="text-right"><p className="text-xl font-black">{record.value.toFixed(2)} <span className="text-xs text-zinc-500">{record.recordType === "MAX_REPS" ? "reps" : "lbs"}</span></p>{record.reps !== null && <p className="mt-2 text-xs text-zinc-500">{record.weight !== null ? `${record.weight} lbs × ` : ""}{record.reps} reps</p>}</div></article>)}</div>)}</div>;
 }
