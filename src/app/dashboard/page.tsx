@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import LockedInLogo from "@/components/LockedInLogo";
 import DashboardFeed from "@/components/DashboardFeed";
+import DailyWorkoutReminder from "@/components/DailyWorkoutReminder";
 import SignOutButton from "@/components/SignOutButton";
 import UserAvatar from "@/components/UserAvatar";
 
@@ -46,6 +47,7 @@ export default async function DashboardPage() {
             <div><p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-[#00c8ff]">Your circle, in motion</p><h1 id="feed-heading" className="scroll-mt-6 text-4xl font-black uppercase leading-none tracking-[-0.055em] sm:text-5xl">The Arena.</h1></div>
             <span className="shrink-0 rounded-full border border-white/10 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400">Newest first</span>
           </div>
+          <DailyWorkoutReminder userId={user.id} />
           <DashboardFeed currentUserId={user.id} name={name} profileImage={user.profileImage} />
         </section>
       </div>
