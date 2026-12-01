@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import LockedInLogo from "@/components/LockedInLogo";
 import DashboardFeed from "@/components/DashboardFeed";
+import DailyWorkoutReminder from "@/components/DailyWorkoutReminder";
 import SignOutButton from "@/components/SignOutButton";
 import UserAvatar from "@/components/UserAvatar";
 
@@ -47,6 +48,7 @@ export default async function DashboardPage() {
             <span className="shrink-0 rounded-full border border-white/10 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400">Newest first</span>
           </div>
           <Link href="/streaks" className="mb-5 inline-flex rounded-lg border border-white/10 px-4 py-2 text-sm font-semibold text-cyan-300 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-cyan-300">Workout streak</Link>
+          <DailyWorkoutReminder userId={user.id} />
           <DashboardFeed currentUserId={user.id} name={name} profileImage={user.profileImage} />
         </section>
       </div>
