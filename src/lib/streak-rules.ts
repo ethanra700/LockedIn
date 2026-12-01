@@ -1,5 +1,5 @@
 const millisecondsPerDay = 86_400_000;
-const passCooldownDays = 7;
+const weeklyPassLimit = 2;
 
 function utcDay(date: Date) {
   return Math.floor(date.getTime() / millisecondsPerDay);
@@ -26,8 +26,10 @@ export function calculateStreak(
   }
   if (previousDay < today - 1) current = 0;
 
-  const lastPass = coveredDays.findLast((day) => passDays.has(day));
-  const nextPassDay = lastPass === undefined ? today : lastPass + passCooldownDays;
+  const daysSinceMonday = (now.getUTCDay() + 6) % 7;
+  const weekStart = today - daysSinceMonday;
+  const passesUsedThisWeek = [...passDays].filter((day) => day >= weekStart).length;
+  const hasTwoConsecutiveWorkoutDays = workoutDays.has(today - 2) && workoutDays.has(today - 1);
   const usedToday = passDays.has(today);
   const workedOutToday = workoutDays.has(today);
 
@@ -36,8 +38,11 @@ export function calculateStreak(
     longest,
     usedToday,
     workedOutToday,
-    canUseToday: current > 0 && !workedOutToday && nextPassDay <= today,
-    availableOn: nextPassDay > today ? new Date(nextPassDay * millisecondsPerDay) : null,
+    hasTwoConsecutiveWorkoutDays,
+    passesUsedThisWeek,
+    weeklyPassLimit,
+    canUseToday: hasTwoConsecutiveWorkoutDays && !workedOutToday && !usedToday &&
+      passesUsedThisWeek < weeklyPassLimit,
     today: new Date(today * millisecondsPerDay),
   };
 }

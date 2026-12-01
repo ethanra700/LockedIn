@@ -25,11 +25,6 @@ export default async function StreaksPage({
   if (!user) redirect("/login");
 
   const [streak, query] = await Promise.all([getWorkoutStreak(user.id), searchParams]);
-  const availableOn = streak.availableOn?.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
 
   return (
     <main className="min-h-screen flex-1 bg-[#080808] px-5 py-8 text-white">
@@ -55,19 +50,27 @@ export default async function StreaksPage({
         <section className="mt-6 rounded-xl border border-white/10 p-4" aria-labelledby="pass-title">
           <h2 id="pass-title" className="text-lg font-bold">Rest day pass</h2>
           <p className="mt-2 text-sm text-zinc-400">
-            Use one pass every seven days to keep an active streak through today.
-            Only completed workouts add to your streak. Days reset at midnight UTC.
+            Use a pass to protect your streak today after completing workouts on each of the
+            previous two days. You can use up to {streak.weeklyPassLimit} passes per week
+            (Monday–Sunday, UTC). Only completed workouts add to your streak.
+          </p>
+          <p className="mt-3 text-sm">
+            {streak.passesUsedThisWeek} of {streak.weeklyPassLimit} passes used this week.
           </p>
           {query.pass === "unavailable" && (
             <p role="alert" className="mt-3 text-sm text-amber-300">A pass could not be applied today.</p>
           )}
           {streak.usedToday && <p className="mt-3 text-sm text-cyan-300">Rest day pass used today.</p>}
-          {availableOn && <p className="mt-3 text-sm">Next pass available {availableOn} (UTC).</p>}
           {streak.workedOutToday && !streak.usedToday && (
             <p className="mt-3 text-sm">You already completed a workout today.</p>
           )}
-          {streak.current === 0 && (
-            <p className="mt-3 text-sm">Complete a workout to start a streak.</p>
+          {!streak.usedToday && !streak.workedOutToday &&
+            streak.passesUsedThisWeek >= streak.weeklyPassLimit && (
+            <p className="mt-3 text-sm">Your weekly pass limit resets Monday at midnight UTC.</p>
+          )}
+          {!streak.usedToday && !streak.workedOutToday &&
+            streak.passesUsedThisWeek < streak.weeklyPassLimit && !streak.hasTwoConsecutiveWorkoutDays && (
+            <p className="mt-3 text-sm">Complete workouts two days in a row to qualify for a pass the next day.</p>
           )}
           {streak.canUseToday && (
             <form action={claimPass.bind(null, streak.today.toISOString())} className="mt-4">

@@ -25,7 +25,7 @@ export async function getWorkoutStreak(
 
 export async function redeemRestDayPass(userId: string, displayedDay: string) {
   return prisma.$transaction(async (tx) => {
-    // Serialize pass claims for this user before checking the cooldown.
+    // Serialize pass claims for this user before checking eligibility and the weekly limit.
     await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR NO KEY UPDATE`;
     const streak = await getWorkoutStreak(userId, tx);
     if (streak.today.toISOString() !== displayedDay) return false;
