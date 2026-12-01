@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
 /////////////////////////////////////
-// GET /api/friends returns accepted friends and both kinds of pending request.
+// Returns accepted friends and both kinds of pending request.
 export async function GET() {
   try {
     const user = await getCurrentUser();
@@ -11,6 +11,7 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    //Find accepted friendships in either direction. (A -> B or B -> A)
     const relationships = await prisma.friendship.findMany({
       where: {
         status: { in: ["ACCEPTED", "PENDING", "BLOCKED"] },
@@ -32,6 +33,7 @@ export async function GET() {
       },
     });
 
+    //Separate the relationships into friends, incoming requests, outgoing requests, and blocked users.
     const friends = relationships
       .filter((relationship) => relationship.status === "ACCEPTED")
       .map((relationship) => ({
@@ -94,7 +96,7 @@ export async function GET() {
   }
 }
 
-// POST /api/friends sends a request using { username }.
+// POST /api/friends creates a new friend request.
 export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
@@ -122,6 +124,7 @@ export async function POST(request: Request) {
       );
     }
 
+    //Trim and normalize the username to lowercase for comparison.
     const username = body.username.trim().toLowerCase();
     if (!username) {
       return NextResponse.json(
@@ -129,7 +132,7 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-
+    //Get target by username.
     const target = await prisma.user.findUnique({
       where: { username },
       select: {
@@ -140,6 +143,7 @@ export async function POST(request: Request) {
       },
     });
 
+    // If the target user does not exist or is the same as the logged-in user, return an error.
     if (!target) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
@@ -150,6 +154,7 @@ export async function POST(request: Request) {
       );
     }
 
+    //Check for existing relationships between the users to prevent duplicate requests or conflicts.
     const existing = await prisma.friendship.findMany({
       where: {
         OR: [
@@ -172,6 +177,8 @@ export async function POST(request: Request) {
         { status: 409 },
       );
     }
+
+    //Check if there is already a pending request in either direction to prevent duplicates.
     if (
       existing.some(
         (relationship) =>
@@ -207,6 +214,7 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (error) {
+    //Handle specific Prisma error for unique constraint violation (P2002) when a friend request already exists.
     if (
       typeof error === "object" &&
       error !== null &&

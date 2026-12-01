@@ -8,7 +8,7 @@ type Context = {
 };
 
 /////////////////////////////////////
-// PATCH accepts or declines an incoming request with { action }.
+//Accepts or declines an incoming request with { action }.
 export async function PATCH(request: Request, { params }: Context) {
   try {
     const user = await getCurrentUser();
@@ -23,6 +23,7 @@ export async function PATCH(request: Request, { params }: Context) {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
 
+    //Validate the request body to ensure it contains a valid action.
     if (
       !body ||
       typeof body !== "object" ||
@@ -36,6 +37,7 @@ export async function PATCH(request: Request, { params }: Context) {
       );
     }
 
+    //Retrieve the requestId from the route parameters and find the corresponding friend request.
     const { requestId } = await params;
     const friendRequest = await prisma.friendship.findFirst({
       where: {
@@ -46,6 +48,7 @@ export async function PATCH(request: Request, { params }: Context) {
       select: { id: true, senderId: true },
     });
 
+    //If friend request DNE or is not pending, return a 404 error.
     if (!friendRequest) {
       return NextResponse.json(
         { error: "Incoming request not found" },
@@ -53,11 +56,13 @@ export async function PATCH(request: Request, { params }: Context) {
       );
     }
 
+    //If the action is "decline", delete the friend request, return a success response.
     if (body.action === "decline") {
       await prisma.friendship.delete({ where: { id: friendRequest.id } });
       return NextResponse.json({ declined: true });
     }
 
+    //If the action is "accept", check if either user is blocked first.
     if (await areUsersBlocked(user.id, friendRequest.senderId)) {
       return NextResponse.json(
         { error: "Cannot accept a request while either user is blocked" },
@@ -65,6 +70,7 @@ export async function PATCH(request: Request, { params }: Context) {
       );
     }
 
+    //Update friend request status to "ACCEPTED", return a success response.
     const updated = await prisma.friendship.updateMany({
       where: {
         id: friendRequest.id,
@@ -74,6 +80,7 @@ export async function PATCH(request: Request, { params }: Context) {
       data: { status: "ACCEPTED" },
     });
 
+    //If no rows were updated, it means the request is no longer pending, return a 409 error.
     if (updated.count === 0) {
       return NextResponse.json(
         { error: "Request is no longer pending" },
@@ -81,8 +88,10 @@ export async function PATCH(request: Request, { params }: Context) {
       );
     }
 
+    //Return a success response indicating that the friend request was successfully accepted.
     return NextResponse.json({ accepted: true });
   } catch (error) {
+    // Log the error for debugging purposes and return a 500 error response indicating that the update of the friend request failed.
     console.error("Friend request update failed", error);
     return NextResponse.json(
       { error: "Unable to update friend request" },
@@ -91,7 +100,7 @@ export async function PATCH(request: Request, { params }: Context) {
   }
 }
 
-// DELETE cancels an outgoing pending request.
+//Cancels an outgoing pending request.
 export async function DELETE(_request: Request, { params }: Context) {
   try {
     const user = await getCurrentUser();
@@ -99,6 +108,7 @@ export async function DELETE(_request: Request, { params }: Context) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    //Retrieve the requestId from the route parameters and attempt to delete the corresponding outgoing friend request.
     const { requestId } = await params;
     const deleted = await prisma.friendship.deleteMany({
       where: {
@@ -108,6 +118,7 @@ export async function DELETE(_request: Request, { params }: Context) {
       },
     });
 
+    //If no rows were deleted, the outgoing request was not found, return a 404 error.
     if (deleted.count === 0) {
       return NextResponse.json(
         { error: "Outgoing request not found" },
@@ -115,8 +126,10 @@ export async function DELETE(_request: Request, { params }: Context) {
       );
     }
 
+    //Return a success response indicating that the outgoing friend request was successfully cancelled.
     return NextResponse.json({ cancelled: true });
-  } catch (error) {
+  } catch (error) { 
+    //Log the error for debugging purposes, return a 500 error response indicating that the cancellation of the friend request failed.
     console.error("Friend request cancellation failed", error);
     return NextResponse.json(
       { error: "Unable to cancel friend request" },

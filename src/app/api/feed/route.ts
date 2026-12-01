@@ -24,7 +24,7 @@ export async function GET(request: Request) {
       );
     }
 
-    // Find accepted friendships in either direction.
+    //Find accepted friendships in either direction.
     const friendships = await prisma.friendship.findMany({
       where: {
         status: "ACCEPTED",
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
     ];
 
     /////////////////////////////////////
-    // Exclude users involved in a block, even if stale accepted records exist.
+    //Exclude users involved in a block, even if stale accepted records exist.
     const blocks = await prisma.friendship.findMany({
       where: {
         status: "BLOCKED",
@@ -61,15 +61,20 @@ export async function GET(request: Request) {
       },
       select: { senderId: true, receiverId: true },
     });
+
+    // Create a set of blocked user IDs for quick lookup.
     const blockedIds = new Set(
       blocks.map((block) =>
         block.senderId === user.id ? block.receiverId : block.senderId
       )
     );
+
+    //Filter out blocked users from the friend list.
     const visibleFriendIds = friendIds.filter((friendId) => !blockedIds.has(friendId));
 
     const cursor = new URL(request.url).searchParams.get("cursor");
 
+    //Fetch posts from the user and their visible friends. Ordered by creation date and ID.
     const posts = await prisma.post.findMany({
       where: {
         userId: { in: [user.id, ...visibleFriendIds] },
@@ -78,6 +83,7 @@ export async function GET(request: Request) {
         { createdAt: "desc" },
         { id: "desc" },
       ],
+      // Limit to 21 posts to determine if there is a next page. The extra post is used to check for the existence of a next page.
       take: 21,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       select: {
@@ -92,6 +98,7 @@ export async function GET(request: Request) {
             profileImage: true,
           },
         },
+        //Include workout details, sets, photos, and personal records for each post.
         workout: {
           select: {
             id: true,
@@ -138,6 +145,7 @@ export async function GET(request: Request) {
           },
         },
 
+        //Count likes and comments for each post.
         _count: {
           select: {
             likes: true,
@@ -169,6 +177,7 @@ export async function GET(request: Request) {
           })
         );
 
+        // Return the post data along with workout details, photos, and interaction counts.
         return {
           id: post.id,
           caption: post.caption,
@@ -197,13 +206,16 @@ export async function GET(request: Request) {
       })
     );
 
+    //Return the feed along with a nextCursor for pagination if there are more posts.
     return NextResponse.json({
       posts: feed,
       nextCursor: posts.length > 20 ? page[page.length - 1].id : null,
     });
   } catch (error) {
+    // Log the error for debugging purposes.
     console.error("Feed retrieval failed:", error);
 
+    // Return a 500 error response indicating that the feed retrieval failed.
     return NextResponse.json(
       { error: "Unable to load activity feed" },
       { status: 500 }
