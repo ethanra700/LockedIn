@@ -19,10 +19,16 @@ enum FriendshipStatus {
   BLOCKED
 }
 
+enum UserRole {
+  USER
+  ADMIN
+}
+
 model User {
   id           String       @id @default(uuid())
   email        String       @unique
   username     String       @unique
+  role         UserRole     @default(USER)
   displayName  String?
   bio          String?
   profileImage String?
