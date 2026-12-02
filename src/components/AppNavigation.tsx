@@ -12,7 +12,7 @@ const destinations = [
   { href: "/profile", label: "Profile", icon: "M20 21a8 8 0 0 0-16 0M17 7A5 5 0 1 1 7 7a5 5 0 0 1 10 0Z" },
 ];
 
-export default function AppNavigation() {
+export default function AppNavigation({ pendingFriendRequests = 0 }: { pendingFriendRequests?: number }) {
   const pathname = usePathname();
   const router = useRouter();
   useEffect(() => { const login = () => router.replace("/login"); window.addEventListener("lockedin-session-expired", login); return () => window.removeEventListener("lockedin-session-expired", login); }, [router]);
@@ -22,7 +22,13 @@ export default function AppNavigation() {
     const className = mobile
       ? `flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[10px] font-semibold ${active ? "text-cyan-300" : "text-zinc-400 hover:text-white"}`
       : `flex min-h-12 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ${active ? "bg-cyan-400/10 text-cyan-300" : "text-zinc-400 hover:bg-white/5 hover:text-white"}`;
-    const content = <><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="size-5 shrink-0"><path d={destination.icon} /></svg>{destination.label}</>;
+    const showBadge = destination.href === "/activity" && pendingFriendRequests > 0;
+    const content = <><span className="relative shrink-0"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="size-5"><path d={destination.icon} /></svg>
+      {showBadge && mobile && <span aria-hidden="true" className="absolute -right-3 -top-2 min-w-4 rounded-full bg-cyan-300 px-1 text-center text-[9px] leading-4 text-black">{pendingFriendRequests}</span>}
+    </span>{destination.label}
+      {showBadge && !mobile && <span aria-hidden="true" className="ml-auto min-w-5 rounded-full bg-cyan-300 px-1.5 text-center text-xs leading-5 text-black">{pendingFriendRequests}</span>}
+      {showBadge && <span className="sr-only">, {pendingFriendRequests} pending friend {pendingFriendRequests === 1 ? "request" : "requests"}</span>}
+    </>;
     return destination.label === "Create"
       ? <button key={destination.href} onClick={() => dialog.current?.showModal()} aria-haspopup="dialog" className={className}>{content}</button>
       : <Link key={destination.href} href={destination.href} aria-current={active ? "page" : undefined} className={className}>{content}</Link>;
