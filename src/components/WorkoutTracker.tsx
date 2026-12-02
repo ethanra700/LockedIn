@@ -39,6 +39,7 @@ export default function WorkoutTracker() {
   const [selectedActive, setSelectedActive] = useState("");
   const library = useApiResource<{ exercises: { id: string; name: string }[] }>("/api/exercises");
 
+  // load workouts on mount
   const loadWorkouts = useCallback((signal?: AbortSignal) => {
     return apiRequest<{ workouts: Workout[] }>("/api/workouts", { signal })
       .then((data) => {
@@ -80,6 +81,7 @@ export default function WorkoutTracker() {
     }
   }
 
+  // workout session actions
   async function startWorkout(e: FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
@@ -124,6 +126,7 @@ export default function WorkoutTracker() {
       {completedId && <div role="status" className="ui-card"><h2 className="font-bold text-cyan-300">Workout saved privately.</h2><p className="mt-2 text-sm text-zinc-400">Nice work. Share it with your circle whenever you’re ready.</p><div className="mt-4 flex flex-wrap gap-3"><Link href={`/create?workoutId=${completedId}`} className="ui-button">Share workout</Link><Link href={`/workouts/${completedId}`} className="ui-secondary">View details</Link></div></div>}
       {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-950/20 p-3 text-sm text-red-300">{error}<button onClick={() => void loadWorkouts()} className="ml-3 underline">Retry</button></p>}
 
+      {/* newly hit PRs after finishing */}
       {newPRs.length > 0 && (
         <div className="rounded-2xl border border-[#00c8ff]/30 bg-[#00c8ff]/10 p-4">
           <div className="flex items-center justify-between">
@@ -141,6 +144,7 @@ export default function WorkoutTracker() {
         </div>
       )}
 
+      {/* active workout or start a new one */}
       {!loading && (active ? (
         <section className="space-y-4 rounded-2xl border border-[#00c8ff]/30 bg-[#111111] p-5">
           <div className="flex items-center justify-between gap-3">
@@ -247,6 +251,7 @@ export default function WorkoutTracker() {
           </button>
         </form>
       ))}
+      {/* past workouts */}
       <section className="space-y-2">
         <h2 className="text-xs font-bold uppercase tracking-widest text-zinc-400">Completed Workouts</h2>
         {completed.length === 0 ? (

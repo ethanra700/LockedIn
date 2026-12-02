@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 
 type Context = { params: Promise<{ workoutId: string }> };
 
+// log a set (reps + optional weight) for an exercise
 export async function POST(request: Request, { params }: Context) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -80,6 +81,7 @@ export async function POST(request: Request, { params }: Context) {
   }
 
   /////////////////////////////////////
+  // validate inputs and log a new set
   const exerciseId = typeof body?.exerciseId === "string" ? body.exerciseId.trim() : "";
   const reps = Number(body?.reps);
   const hasWeight = body?.weight !== undefined && body?.weight !== null && body?.weight !== "";
@@ -104,6 +106,7 @@ export async function POST(request: Request, { params }: Context) {
     create: { workoutId: workout.id, exerciseId: exercise.id },
   });
 
+  // auto increment set number for this exercise
   const lastSet = await prisma.workoutSet.findFirst({
     where: { workoutId: workout.id, exerciseId: exercise.id },
     orderBy: { setNumber: "desc" },

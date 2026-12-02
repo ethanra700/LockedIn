@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 
 type Context = { params: Promise<{ workoutId: string }> };
 
+// add an exercise to an active workout
 export async function POST(request: Request, { params }: Context) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -26,6 +27,7 @@ export async function POST(request: Request, { params }: Context) {
     return NextResponse.json({ error: "Exercise name must be 1-80 characters." }, { status: 400 });
   }
 
+  // reuse existing exercise if it already exists, otherwise create it
   const exercise =
     (await prisma.exercise.findFirst({
       where: { name: { equals: name, mode: "insensitive" } },

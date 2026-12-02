@@ -1,9 +1,10 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import { useState } from "react";
 import { PR_RULES, formatRecordType } from "@/lib/pr-rules";
 import { useApiResource } from "@/components/useApiResource";
 type RecordEntry = { id: string; recordType: string; recordLabel: string; value: number; reps: number | null; weight: number | null; achievedAt: string; exercise: { id: string; name: string }; workout: { id: string; title: string } | null };
+// PR history view with type and exercise filters
 export default function PrHistoryView() {
  const [filter,setFilter] = useState(""); const [exercise,setExercise] = useState("");
  const { data, loading, error, reload } = useApiResource<{ history: RecordEntry[] }>(`/api/personal-records?recordType=${encodeURIComponent(filter)}&exerciseId=${encodeURIComponent(exercise)}`);

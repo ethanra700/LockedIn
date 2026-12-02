@@ -21,6 +21,7 @@ function keyOf(exerciseId: string, recordType: string) {
   return `${exerciseId}:${recordType}`;
 }
 
+// map each (exercise, rule) to the user's current best
 export function buildBestMap(
   records: { exerciseId: string; recordType: string; value: number }[]
 ) {
@@ -32,6 +33,7 @@ export function buildBestMap(
   return bests;
 }
 
+// keep only the best set per exercise/rule in this workout
 function detectForRules(
   sets: PRSetInput[],
   rules: PRRule[],
@@ -63,6 +65,7 @@ function detectForRules(
     .map(([, pr]) => pr);
 }
 
+// rep-based PRs only (1, 3, 5, 8, 10, 12 reps)
 export function detectRepBasedPRs(sets: PRSetInput[], existingBests: Map<string, number>) {
   return detectForRules(
     sets,
@@ -79,6 +82,7 @@ export function detectPersonalRecords(sets: PRSetInput[], existingBests: Map<str
   ];
 }
 
+// check all PR rules against past records and save any new ones
 export async function detectAndSaveWorkoutPRs(
   userId: string,
   workoutId: string,

@@ -1,3 +1,4 @@
+// rep milestones we track for rep-based PRs
 export const REP_PR_TARGETS = [1, 3, 5, 8, 10, 12] as const;
 
 export type RepPRRecordType = `REP_PR_${(typeof REP_PR_TARGETS)[number]}`;
@@ -16,6 +17,7 @@ export type PRSetInput = {
   weight: number | null;
 };
 
+// all PR rules (overall + rep-based)
 export const PR_RULES: PRRule[] = [
   { recordType: "MAX_WEIGHT", label: "Max Weight", unit: "lbs" },
   { recordType: "MAX_REPS", label: "Max Reps", unit: "reps" },
@@ -32,7 +34,7 @@ export function round2(n: number) {
   return Math.round(n * 100) / 100;
 }
 
-// Epley formula for estimated 1-rep max.
+// epley formula for estimated 1RM
 export function estimate1RM(weight: number, reps: number) {
   if (weight <= 0 || reps < 1) return 0;
   return reps === 1 ? round2(weight) : round2(weight * (1 + reps / 30));
@@ -46,7 +48,7 @@ export function formatRecordType(recordType: string) {
   return PR_RULES.find((r) => r.recordType === recordType)?.label ?? recordType;
 }
 
-// Returns the score for a set under a rule, or null if the set doesn't qualify.
+// score a single set against a rule, returns null if it doesnt count
 export function scoreSetForRule(set: PRSetInput, rule: PRRule): number | null {
   if (!Number.isInteger(set.reps) || set.reps < 1) return null;
   if (set.weight !== null && (!Number.isFinite(set.weight) || set.weight < 0)) return null;

@@ -5,6 +5,7 @@ import { detectAndSaveWorkoutPRs } from "@/lib/pr-detection";
 
 type Context = { params: Promise<{ workoutId: string }> };
 
+// mark workout as finished and check for new PRs
 export async function POST(_request: Request, { params }: Context) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -49,6 +50,7 @@ export async function POST(_request: Request, { params }: Context) {
     return NextResponse.json({ error: "Workout is already completed." }, { status: 400 });
   }
 
+  // run PR detection on the logged sets
   const newPersonalRecords = await detectAndSaveWorkoutPRs(
     user.id,
     existing.id,

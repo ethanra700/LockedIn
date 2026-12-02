@@ -8,6 +8,7 @@ const workoutInclude = {
   personalRecords: { orderBy: { achievedAt: "desc" as const }, include: { exercise: true } },
 };
 
+// get all workouts for the logged in user
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -21,6 +22,7 @@ export async function GET() {
   return NextResponse.json({ workouts });
 }
 
+// start a new workout session
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

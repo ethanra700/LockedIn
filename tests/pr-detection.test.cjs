@@ -6,6 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const ts = require("typescript");
 
+// helper to load ts files directly in node test runner
 function loadTs(file, deps = {}) {
   const mod = { exports: {} };
   const code = ts.transpileModule(
